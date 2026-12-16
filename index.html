@@ -825,8 +825,8 @@ function pzSize(){const st=PZ.stage;let W,H;if(st===2){if(camA){camA.aspect=inne
   else{W=Math.min(innerWidth*.92,700);H=Math.min(innerHeight*.6,W*.78);W=Math.min(W,H/.78)}
   pzDPR=Math.min(devicePixelRatio||1,2);pzc.style.width=W+'px';pzc.style.height=H+'px';pzc.width=Math.round(W*pzDPR);pzc.height=Math.round(H*pzDPR);pzW=W;pzH=H}
 function setUI(){const s=PZ.stage;$('pzl').textContent=STG[s];[].forEach.call($('pzd').children,(d,i)=>{d.className=i<s?'done':i===s?'on':''});['pzhint','pzrst','pznew'].forEach(id=>{$(id).style.display=s===0?'':'none'});
-  $('pzm').textContent=s===0?'Movimientos: '+PZ.moves:s===1?'Intentos: '+'\u2665'.repeat(BT.tries)+'  \u00b7  Meta: 10':'Pulsa sin parar para vencer';
-  $('pzmsg').textContent=s===0?'Gu\u00eda la sangre de la vampira hasta el anillo':s===1?'Toca para aletear. Cruza 10 columnas.':'La Muerte te desaf\u00eda'}
+  $('pzm').textContent=s===0?'Movimientos: '+PZ.moves:s===1?'Intentos: '+'\u2665'.repeat(BT.tries)+'  \u00b7  Meta: 1':'Pulsa sin parar para vencer';
+  $('pzmsg').textContent=s===0?'Gu\u00eda la sangre de la vampira hasta el anillo':s===1?'Toca para aletear. Cruza 1 columna.':'La Muerte te desaf\u00eda'}
 function pzStart0(){const p=genPuzzle(5,3);Object.assign(PZ,p,{moves:0,goal:false,won:0,hint:null,parts:[]});PZ.init=p.g.map(r=>r.map(t=>t.ta));pzSize();pzCalc();setUI()}
 function pzOpen(){if(!locked||PZ.on||cut)return;PZ.on=true;puz=true;$('pz').classList.add('on');
   try{if(PZ.stage===0){if(!PZ.g.length)pzStart0();else{pzSize();setUI()}}else if(PZ.stage===1)batStart();else armStart()}catch(e){console.error(e);pzClose();cut=0;return}
@@ -1062,7 +1062,7 @@ function batUpdate(dt){const W=pzW,H=pzH;BT.t+=dt;BT.fl+=dt*(BT.state==='dead'?2
   if(BT.state==='dead'){if(BT.y>H*.9-rb){BT.y=H*.9-rb;BT.vy=0}return}
   BT.pipes.forEach(p=>p.x-=sp*dt);BT.pipes=BT.pipes.filter(p=>p.x>-pw*1.5);
   const last=BT.pipes[BT.pipes.length-1];if(!last||last.x<W-W*.62)BT.pipes.push({x:W+pw*.2,gy:rnd(gap*.5+H*.12,H*.9-gap*.5-H*.1),passed:false});
-  for(const p of BT.pipes){if(!p.passed&&p.x+pw<bx-rb){p.passed=true;BT.score++;tone(660,0,.1,.06,'triangle');if(BT.score>=10){batWin();return}}
+  for(const p of BT.pipes){if(!p.passed&&p.x+pw<bx-rb){p.passed=true;BT.score++;tone(660,0,.1,.06,'triangle');if(BT.score>=1){batWin();return}}
     if(bx+rb*.8>p.x&&bx-rb*.8<p.x+pw&&(BT.y-rb*.8<p.gy-gap/2||BT.y+rb*.8>p.gy+gap/2)){batDie();return}}
   if(BT.y+rb>H*.9||BT.y-rb<0)batDie()}
 function drawBat(g,x,y,r,ang,fl,glow){g.save();g.translate(x,y);g.rotate(ang);
@@ -1088,7 +1088,7 @@ function batDraw(now){const g=pzx,W=pzW,H=pzH,t=BT.t,bx=W*.28,gap=H*.3,pw=W*.17;
   g.fillStyle='#0d060b';g.fillRect(0,H*.9,W,H*.1);g.strokeStyle='#3a1a2a';g.lineWidth=2;g.beginPath();g.moveTo(0,H*.9);g.lineTo(W,H*.9);g.stroke();const go=(t*W*.36)%30;g.strokeStyle='rgba(90,50,70,.5)';g.lineWidth=1;for(let x=-go;x<W;x+=30){g.beginPath();g.moveTo(x,H*.9);g.lineTo(x-8,H);g.stroke()}
   BT.parts.forEach(p=>{g.globalAlpha=Math.max(0,p.l/.6);g.fillStyle='#ff3a55';g.beginPath();g.arc(p.x,p.y,2,0,6.3);g.fill()});g.globalAlpha=1;
   drawBat(g,bx,BT.y,H*.045,Math.max(-.6,Math.min(.9,BT.vy/(H*1.2))),BT.fl,true);
-  g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#c8102e';g.shadowBlur=14;g.font='700 '+Math.round(H*.1)+'px '+GF;g.fillText(String(BT.score),W/2,H*.14);g.shadowBlur=0;g.font='italic '+Math.round(H*.035)+'px '+BF;g.fillStyle='#e8b86a';g.fillText('Meta: 10',W/2,H*.19);
+  g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#c8102e';g.shadowBlur=14;g.font='700 '+Math.round(H*.1)+'px '+GF;g.fillText(String(BT.score),W/2,H*.14);g.shadowBlur=0;g.font='italic '+Math.round(H*.035)+'px '+BF;g.fillStyle='#e8b86a';g.fillText('Meta: 1',W/2,H*.19);
   if(BT.state==='ready'){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,H*.4,W,H*.14);g.fillStyle='#fff';g.font='700 '+Math.round(H*.04)+'px '+GF;g.fillText('Toca para volar',W/2,H*.49)}
   if(BT.state==='dead'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,H*.38,W,H*.2);g.fillStyle='#ff5a6a';g.font='700 '+Math.round(H*.05)+'px '+GF;g.fillText(BT.tries>0?'Has ca\u00eddo':'Sin intentos',W/2,H*.47);g.fillStyle='#e8b86a';g.font='italic '+Math.round(H*.035)+'px '+BF;g.fillText(BT.tries>0?'Intentos restantes: '+BT.tries:'El candado te expulsa\u2026',W/2,H*.53)}
   if(BT.state==='won'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,H*.38,W,H*.2);g.fillStyle='#ffd27a';g.font='700 '+Math.round(H*.05)+'px '+GF;g.fillText('\u00a1Lo lograste!',W/2,H*.49)}
